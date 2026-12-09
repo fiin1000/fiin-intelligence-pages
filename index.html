@@ -1599,7 +1599,7 @@ var VULNERABILITIES_DEFAULT = [];
 var WHOLE_CHAIN = {
   poultry: {
     vulnerabilities: ['Welfare standards compliance (e.g. free-range, organic)', 'Agents and brokers in the chain', 'Artificial intelligence', 'Confidence in testing for origin and chemicals, and in reference databases', 'Complex supply chains', 'Meat content and nitrogen factors', 'Further processing recipe changes', 'Labour availability and skills', 'Cost pressure', 'Certification', 'Premium claims (e.g. farm assurance, GM / soy, fresh or previously frozen, animal welfare, organic, production method, nutrition, species / breed, country of origin)'],
-    risks: ['Adulteration, dilution or substitution', 'Species substitution (very low risk for chicken, high for turkey)', 'Breed substitution', 'Misrepresentation of origin', 'Misrepresentation of credence attributes (e.g. welfare, production method)', 'Document fraud (e.g. certificates, export documents, including AI-generated)', 'Theft']
+    risks: ['Adulteration, dilution or substitution', 'Species substitution (very low risk for chicken, high for turkey)', 'Condemned meat diversion', 'Breed substitution', 'Misrepresentation of origin', 'Misrepresentation of credence attributes (e.g. welfare, production method)', 'Document fraud (e.g. certificates, export documents, including AI-generated)', 'Theft']
   },
   red_meat: {
     vulnerabilities: ['Cost pressure (energy, fertiliser, overheads)', 'Price volatility', 'GM status of feed', 'Carbon and greenwashing claims', 'Legislative framework and agricultural diversity', 'Sanitary and phytosanitary (SPS) rules', 'Geopolitics, sanctions and trade policy', 'Labour availability and skills', 'Artificial intelligence', 'Certification', 'Premium claims (e.g. farm assurance, GM / soy, fresh or previously frozen, animal welfare, organic, production method, nutrition, species / breed, country of origin)', 'Many small businesses (SMEs) in the chain', 'Difficulty verifying welfare and some origins by testing'],
@@ -1727,7 +1727,7 @@ var KNOWN_RISKS = {
     'Feed Mill':                 [{t:'Feed dilution or substitution'}],
     'Hatchery':                  [{t:'Breed misrepresentation'}],
     'Grower Farm':               [{t:'Misrepresentation of credence attributes (e.g. production system, welfare, assurance scheme)'},{t:'Heavy metals'},{t:'Vet residues'}],
-    'Slaughter & Evisceration':  [{t:'Identity loss during slaughter'},{t:'Condemned meat diverted into the food chain'},{t:'Animal by-products (ABP) and waste diverted into the food chain'},{t:'Misrepresentation of origin'}],
+    'Slaughter & Evisceration':  [{t:'Identity loss during slaughter'},{t:'Animal by-products (ABP) and waste diverted into the food chain'},{t:'Misrepresentation of origin'}],
     'Cutting & Deboning':        [{t:'Undeclared or incorrect use of MSM/MRM'}],
     'Processing & Manufacture':  [{t:'Undeclared or incorrect use of MSM/MRM'},{t:'Misrepresented meat content and recipe changes'},{t:'Species substitution (very low risk for chicken, high for turkey)'},{t:'Water addition'}],
     'Packaging & Labelling':     [{t:'Misrepresentation of credence attributes (e.g. free-range, organic, welfare, assurance scheme)'},{t:'Misrepresentation of origin'},{t:'Breed substitution'}],
