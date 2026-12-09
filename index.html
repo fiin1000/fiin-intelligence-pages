@@ -916,6 +916,8 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
 
 /* ── TSG Quarterly Recommendations ── */
 .tsg-section { margin-bottom: 18px; }
+.tsg-sub { font-size:11px; font-weight:700; color:var(--forest); text-transform:uppercase; letter-spacing:.05em; padding:0 18px 6px; margin-top:4px; }
+.tsg-sub ~ .tsg-sub { margin-top:12px; }
 .tsg-new { display:inline-block; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#fff; background:var(--pine); border-radius:3px; padding:0 5px; margin-right:3px; vertical-align:1px; }
 .tsg-card { background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .tsg-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #f0f5e8, #e8f2dd); }
@@ -3394,7 +3396,7 @@ function buildSnapshotCsvRows(cat, now) {
   section(1, 'TSG quarterly recommendations ' + TSG_QUARTER);
   var tsg = TSG_GUIDANCE[cat] || [];
   rows.push(['#', 'Recommendation']);
-  if (tsg.length) tsg.forEach(function(t, i){ rows.push([i + 1, vaStrip(t)]); });
+  if (tsg.length) tsg.forEach(function(t, i){ rows.push([i + 1, vaStrip(t).replace(/^New /, 'New this quarter: ')]); });
   else rows.push(['', 'No TSG recommendations for this category yet.']);
 
   // 2. RASFF
@@ -4232,12 +4234,17 @@ function renderTSG() {
   if (!el) return;
   var bullets = TSG_GUIDANCE[cur];
   if (bullets && bullets.length) {
-    el.innerHTML =
-      '<ul style="margin:0;padding:14px 18px 14px 32px;display:flex;flex-direction:column;gap:7px">' +
-      bullets.map(function(b) {
-        return '<li style="font-size:12px;color:var(--ink);line-height:1.65">' + b + '</li>';
-      }).join('') +
-      '</ul>';
+    // Items tagged <span class="tsg-new">New</span> go under "New this quarter", the rest under "Existing/updated"
+    var NEW_TAG = '<span class="tsg-new">New</span> ';
+    var fresh = bullets.filter(function(x){ return x.indexOf(NEW_TAG) === 0; }).map(function(x){ return x.slice(NEW_TAG.length); });
+    var older = bullets.filter(function(x){ return x.indexOf(NEW_TAG) !== 0; });
+    var list = function(items) {
+      return '<ul style="margin:0;padding:0 18px 0 32px;display:flex;flex-direction:column;gap:7px">' +
+        items.map(function(b) { return '<li style="font-size:12px;color:var(--ink);line-height:1.65">' + b + '</li>'; }).join('') + '</ul>';
+    };
+    el.innerHTML = '<div style="padding:12px 0 14px">' +
+      (fresh.length ? '<div class="tsg-sub">New this quarter</div>' + list(fresh) : '') +
+      (older.length ? '<div class="tsg-sub">Existing/updated</div>' + list(older) : '') + '</div>';
     // Long guidance: show the start, with "Read more" to open the rest
     var old = el.parentNode.querySelector('.tsg-more'); if (old) old.remove();
     el.classList.remove('clamped');
