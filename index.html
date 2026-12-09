@@ -2431,9 +2431,10 @@ var ENSO_PER = 3;
 function ensoNewsForCommodity() {
   // El Niño headlines from every product in the selected commodity
   var seen = {}, out = [];
-  Object.keys(COMM[cur].products).forEach(function(p) {
+  // plus the El Niño searches stored under the commodity key (runElNinoNews add-on)
+  [cur].concat(Object.keys(COMM[cur].products)).forEach(function(p) {
     (newsData[newsKey(p)] || []).forEach(function(n) {
-      if (!ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
+      if (n.theme !== 'El Niño' && !ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
       var k = (n.headline || '').toLowerCase().slice(0, 70);
       if (seen[k]) return;
       seen[k] = true; out.push(n);
