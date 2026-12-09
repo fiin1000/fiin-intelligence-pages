@@ -1196,9 +1196,6 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
 
     </div>
 
-    <!-- Disease tracking and VMD info (Poultry and Red Meat only) -->
-    <div class="card dz-card" id="dz-card" style="display:none"></div>
-
     <!-- Supply chain map + Indicators -->
     <div class="card sc-section" id="sc-section" style="margin-top:14px">
       <div class="sc-title">Supply chain map — where alerts and authenticity concerns most likely relate <span class="freq-tag" title="How often this section is updated">RASFF daily · fiin data quarterly · risks reviewed by the TSG</span></div>
@@ -1250,6 +1247,9 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
       <div class="rasff-dialog-body" id="rasff-body"></div>
       <div class="rasff-list-foot"><b>This is a filtered part of the RASFF feed, not every alert.</b> EU/UK enforcement notifications for the whole category from the last 6 months, newest first, as collected for this page. Excludes alerts that are about contamination rather than fraud: pathogens (including <i>Salmonella</i>, <i>S.</i> Infantis, <i>Campylobacter</i>, <i>Listeria</i> and <i>E. coli</i>), pesticide residues, mycotoxins, natural toxins, biotoxins, foreign bodies, industrial contaminants, and residues reported above a maximum residue limit (MRL). Veterinary residues are kept only where illegal or prohibited, and are shown at the first stage of the supply chain. Use “Search RASFF Window” for the full feed. Source: RASFF Window, © European Union.</div>
     </dialog>
+
+    <!-- Disease tracking and VMD info (Poultry and Red Meat only) -->
+    <div class="card dz-card" id="dz-card" style="display:none"></div>
 
     <!-- EU Agri-Food Fraud Network monthly report: this category's entries -->
     <div class="card rasff-list-card" id="eu-card" style="margin-top:14px;padding:0;display:none">
@@ -3748,7 +3748,7 @@ function render() {
   renderResources();
   try { renderDiseaseLinks(); } catch (e) { console.error('Disease links error:', e); }
   var extPh = document.getElementById('res-ext-placeholder');
-  if (extPh) extPh.textContent = DZ_LINKS[cur] ? 'See Disease tracking and VMD info below.' : 'No external resources yet for this commodity.';
+  if (extPh) extPh.textContent = DZ_LINKS[cur] ? 'See Disease tracking and VMD info under the supply chain map.' : 'No external resources yet for this commodity.';
 
   // TSG Quarterly Recommendations
   renderTSG();
