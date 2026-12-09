@@ -902,6 +902,11 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
 .enso-box { margin:8px 0 4px; padding:8px 10px; background:var(--alert-a-bg); border:1px solid #EAD9BC; border-radius:6px; }
 .enso-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px; }
 .enso-title { font-size:11.5px; font-weight:700; color:var(--alert-a); }
+.enso-sub { font-size:10px; font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:.05em; color:var(--alert-a); margin:2px 0 3px; }
+.enso-outlook { margin:0; padding-left:16px; display:flex; flex-direction:column; gap:4px; }
+.enso-outlook li { font-size:11px; color:var(--ink); line-height:1.45; }
+.enso-outlook a { color:var(--pine); font-size:10px; }
+.enso-date { color:var(--muted); font-size:10px; }
 .enso-status { font-size:11px; color:var(--ink); line-height:1.45; }
 .enso-impact { font-size:11px; color:var(--sub); line-height:1.45; margin-top:4px; }
 .enso-impact b { color:var(--ink); font-weight:600; }
@@ -2409,11 +2414,20 @@ var newsExpanded = {}, newsViewKey = null;
 // Status is copied by hand from NOAA's monthly ENSO Diagnostic Discussion
 // (issued the 2nd Thursday of each month). Update STATUS, ASOF and NEXT then.
 var ENSO = {
-  phase: 'El Niño',
-  status: 'NOAA El Niño Advisory: a strong El Niño is under way (Niño index +2.2°C, Sep–Nov 2026). A strong-to-very strong event is likely through Jan–Mar 2027, persisting into Mar–May 2027.',
-  asof: 'NOAA update 12 Nov 2026',
-  next: '10 Dec 2026',
-  url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml'
+  // Global outlook: one line per official source, copied by hand from each (checked 9 Dec 2026).
+  // Update monthly: WMO and NOAA publish early/mid-month, BoM fortnightly.
+  outlook: [
+    { src: 'WMO', date: '3 Dec 2026', u: 'https://wmo.int/media/news/record-breaking-el-nino-set-continue-until-least-march-2027',
+      t: 'The strongest El Niño since modern records began in 1950. Forecast to peak in December–January, with a near-100% chance of El Niño conditions through March 2027 and 80% for March–May. Impacts will continue after it weakens.' },
+    { src: 'NOAA', date: '12 Nov 2026', u: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml',
+      t: 'El Niño Advisory in place. A strong-to-very strong El Niño is likely through January–March 2027. Next update 10 Dec 2026.' },
+    { src: 'Met Office', date: '2026', u: 'https://www.metoffice.gov.uk/blog/2026/deep-dive-is-a-colder-winter-more-likely-this-year', u2: 'https://www.metoffice.gov.uk/winter-outlook-what-an-increased-chance-of-cold-really-means',
+      t: 'For the UK, strong El Niño events have historically raised the chance of colder, drier conditions later in winter. This is not a guarantee: El Niño is one of several factors.' },
+    { src: 'Bureau of Meteorology (Australia)', date: '3 Dec 2026', u: 'https://www.bom.gov.au/climate/ahead/outlooks/archive/20261203-outlook.shtml',
+      t: 'A strong to very strong El Niño is likely to peak in December or January. Rainfall is likely to be below average for northern and south-eastern Australia over December–February.' },
+    { src: 'FAO', date: '2026', u: 'https://www.fao.org/agroecology/new-knowledge-module/germinate/detail/1681551/en',
+      t: 'More than a 50% probability of agricultural drought is projected for some crop and pasture areas in the Sahel, Southern Africa, South and South-East Asia, Central America and the Caribbean. FAO and WFP have launched a $202 million anticipatory action appeal.' }
+  ]
 };
 // Why El Niño matters, per category. Every statement is taken from the sources listed with it
 // (checked 9 Dec 2026). Update when the sources change.
@@ -2471,11 +2485,14 @@ function renderEnso() {
   box.innerHTML =
     '<div class="enso-head"><span class="enso-title">El Niño watch</span>' +
       '<span class="freq-tag" title="How often this section is updated">Updated monthly</span></div>' +
-    '<div class="enso-status">' + escHtml(ENSO.status) + '</div>' +
+    '<div class="enso-sub">Global outlook</div>' +
+    '<ul class="enso-outlook">' + ENSO.outlook.map(function(o) {
+      return '<li><b>' + escHtml(o.src) + '</b> <span class="enso-date">(' + escHtml(o.date) + ')</span>: ' + escHtml(o.t) +
+        ' <a href="' + escHtml(o.u) + '" target="_blank" rel="noopener">Source</a>' +
+        (o.u2 ? ' · <a href="' + escHtml(o.u2) + '" target="_blank" rel="noopener">Source</a>' : '') + '</li>';
+    }).join('') + '</ul>' +
     (impact ? '<div class="enso-impact"><b>Why it matters for ' + escHtml(COMM[cur].label) + ':</b> ' + escHtml(impact.t) +
       ' <span class="enso-cite">Sources: ' + impact.src.map(function(x){ return '<a href="' + escHtml(x.u) + '" target="_blank" rel="noopener">' + escHtml(x.n) + '</a>'; }).join(' · ') + '</span></div>' : '') +
-    '<div class="enso-src">Source: <a href="' + ENSO.url + '" target="_blank" rel="noopener">NOAA Climate Prediction Center</a> · ' +
-      escHtml(ENSO.asof) + ' · next update ' + escHtml(ENSO.next) + '</div>' +
     '<div class="enso-news"><div class="enso-news-head">El Niño in the news \u2014 ' + escHtml(prod) + (news.length ? ' · ' + news.length : '') + '</div>' +
       (news.length ? shown.map(newsItemHtml).join('') +
         (news.length > ENSO_PER ? '<button type="button" class="intel-more" data-theme="__enso">' +
