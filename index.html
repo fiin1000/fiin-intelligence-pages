@@ -905,6 +905,8 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
 .enso-status { font-size:11px; color:var(--ink); line-height:1.45; }
 .enso-impact { font-size:11px; color:var(--sub); line-height:1.45; margin-top:4px; }
 .enso-impact b { color:var(--ink); font-weight:600; }
+.enso-cite { font-size:10px; color:var(--muted); white-space:normal; }
+.enso-cite a { color:var(--pine); }
 .enso-src { font-size:10px; color:var(--muted); margin-top:4px; }
 .enso-src a { color:var(--pine); }
 .enso-news { margin-top:6px; padding-top:4px; border-top:0.5px solid #EAD9BC; }
@@ -2408,22 +2410,35 @@ var ENSO = {
   status: 'NOAA El Niño Advisory: a strong El Niño is under way (Niño index +2.2°C, Sep–Nov 2026). A strong-to-very strong event is likely through Jan–Mar 2027, persisting into Mar–May 2027.',
   asof: 'NOAA update 12 Nov 2026',
   next: '10 Dec 2026',
-  url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml',
-  fraud: 'Weather-hit harvests tighten supply and push prices up, which raises the incentive for substitution, dilution and origin fraud.'
+  url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml'
 };
+// Why El Niño matters, per category. Every statement is taken from the sources listed with it
+// (checked 9 Dec 2026). Update when the sources change.
 var ENSO_IMPACT = {
-  honey:          'Drier conditions in Australia, India and parts of Southeast Asia can cut nectar flows and export volumes; wetter southern South America can disrupt harvests in Argentina and Uruguay.',
-  poultry:        'Feed is the main exposure: drought risk for maize in southern Africa and Australia, and weather swings in Brazil, can lift feed costs for exporters such as Brazil and Thailand.',
-  red_meat:       'Drought in eastern Australia typically drives herd sell-off (more beef and lamb short term, tighter supply later); feed grain costs also rise.',
-  fish_shellfish: 'Warm water off Peru and Ecuador cuts the anchoveta catch, pushing up fishmeal and fish oil prices for farmed salmon and prawns; tuna stocks shift east in the Pacific.',
-  herbs_spices:   'A weaker Indian monsoon and dry weather in Indonesia and Vietnam can hit pepper, chilli, cumin, turmeric, nutmeg and other spice crops.',
-  bakery_cereals: 'Drought risk for Australian wheat, Indian rice (weaker monsoon) and southern African maize; Argentina often benefits from wetter weather.',
-  fruit_veg:      'Heavy rain and flooding on the Peru and Ecuador coast can hit bananas, avocados, citrus and grapes; drier southern Africa and Southeast Asia affect citrus and tropical fruit.',
-  dairy:          'Drier pastures in Australia (and at times New Zealand) can reduce milk output, tightening dairy commodity supply; feed costs rise.',
-  cocoa:          'Drier conditions in Côte d\'Ivoire and Ghana typically cut the crop, as do dry spells in Indonesia.',
-  nuts_snacks:    'Dry weather in India and Vietnam can affect cashews and peanuts; Australian drought affects macadamias and almonds.',
-  eggs:           'Feed is the main exposure: drought risk for maize and soy-growing regions can lift feed costs and egg prices.',
-  oils:           'Dry weather in Indonesia and Malaysia reduces palm oil yields, usually with a 6–12 month lag; Australian canola and Indian oilseeds are also at risk.'
+  honey: { t: 'In Argentina, a leading honey exporter, the national agricultural research institute INTA found that El Niño years averaged about 22 kg of honey per hive, against 29–31 kg in neutral and La Niña years. Yields fell to 13.7 kg per hive when El Niño came with a very wet spring.',
+    src: [{ n: 'INTA, Sep 2026', u: 'https://www.argentina.gob.ar/node/512356' }] },
+  poultry: { t: 'Feed is the main exposure. Feed is about 60% of chicken production costs, and El Niño threatens Brazil’s soybean and second-crop maize. In the Philippines, a USDA report warns that heat stress could cut bird weights and hatchability and raise feed-to-meat ratios.',
+    src: [{ n: 'The AgriBiz', u: 'https://www.theagribiz.com/?p=328035' }, { n: 'The Poultry Site, Sep 2026', u: 'https://www.thepoultrysite.com/news/2026/09/el-ni%C3%B1o-threatens-philippine-poultry-output-into-2027' }] },
+  red_meat: { t: 'Drought in eastern Australia cuts pasture and pushes farmers to sell more cattle, including breeding stock. In the 2015 El Niño, Australian cattle slaughter reached 37-year highs. AHDB says a strong El Niño could put more Australian beef on the global market. MLA notes the effects are likely but not guaranteed.',
+    src: [{ n: 'StoneX', u: 'https://www.stonex.com/en-gb/insights/el-nino-echoes-of-2015-put-australia-s-rebuilt-cattle-herd-at-risk/' }, { n: 'AHDB', u: 'https://ahdb.org.uk/news/impact-of-australia-and-brazil-s-diminishing-beef-quota-into-china-beef-update' }, { n: 'MLA, Jun 2026', u: 'https://www-p.mla.com.au/news-and-events/industry-news/do-el-nino-declarations-really-impact-cattle-markets/' }] },
+  fish_shellfish: { t: 'Warm water off Peru has cut the anchoveta catch. Peru’s first 2026 fishing season was suspended on 10 June with only about 25% of the quota caught. Peru normally supplies about 20% of the world’s fishmeal, a key feed for farmed salmon and prawns. FAO found that strong El Niño events have affected fisheries in 11 of 19 major marine fishing areas.',
+    src: [{ n: 'IFFO via SeafoodSource', u: 'https://www.seafoodsource.com/news/iffo-reports-weak-fishmeal-and-fish-oil-output-as-el-ni-o-impacts-fisheries' }, { n: 'The Week', u: 'https://theweek.com/uk/environment/anchovies-production-fishmeal-peru-el-nino' }, { n: 'FAO SOFIA 2024', u: 'https://openknowledge.fao.org/server/api/core/bitstreams/1273bc36-339b-43d2-8163-af4d805f2ad2/content/sofia/2024/impacts-marine-fisheries-aquaculture.html' }] },
+  herbs_spices: { t: 'El Niño usually weakens India’s monsoon; India’s weather department forecast 2026 rainfall at 90% of average. The International Pepper Community says the 2027 pepper outlook is uncertain because of El Niño, with adverse weather in Brazil, Indonesia, Malaysia, Vietnam, India, Sri Lanka and Cambodia.',
+    src: [{ n: 'S&P Global, Jun 2026', u: 'https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/062626-indias-monsoon-season-starts-slowly-as-el-nio-threatens-crops' }, { n: 'Bernama, Nov 2026', u: 'https://bernama.com/en/region/news.php?id=2634252' }] },
+  bakery_cereals: { t: 'ABARES forecasts Australia’s 2026–27 wheat crop at 26.7 million tonnes, down 26%. El Niño usually weakens India’s monsoon, putting rice at risk. Argentina typically gets above-normal rain, which partly offsets losses elsewhere.',
+    src: [{ n: 'S&P Global, Aug 2026', u: 'https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/080326-factbox-el-nino-may-disrupt-global-food-supplies-as-farm-output-falls' }, { n: 'S&P Global, Jun 2026', u: 'https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/062626-indias-monsoon-season-starts-slowly-as-el-nio-threatens-crops' }, { n: 'Purdue', u: 'https://ag.purdue.edu/commercialag/home/?p=22514' }] },
+  fruit_veg: { t: 'Peru’s top 20 farm exports could lose about $1.5bn across 2026–27, with the heaviest losses in 2027. Peru expects banana exports to fall 11% in 2027. Heavy rain and flooding in Ecuador and Peru raise the risk of banana diseases such as Black Sigatoka and Fusarium TR4.',
+    src: [{ n: 'Fresh Fruit Portal', u: 'https://www.freshfruitportal.com/news/2026/09/29/peru-el-nino/' }, { n: 'FreshPlaza', u: 'https://www.freshplaza.com/article/9892852/peru-expects-banana-exports-to-fall-by-11-in-2027-because-of-el-nino/' }, { n: 'FreshPlaza', u: 'https://www.freshplaza.com/asia/article/9882784/el-nino-threatens-banana-supply-as-growers-face-rising-production-costs/' }] },
+  dairy: { t: 'Fonterra has warned that El Niño could curb New Zealand milk production late in its 2026/27 season, with drought among the threats. Drier conditions are expected in New Zealand’s north and east, which can reduce pasture growth and milk output.',
+    src: [{ n: 'Grocery Gazette', u: 'https://www.grocerygazette.co.uk/?p=119838' }, { n: 'Rural News', u: 'https://ruralnewsgroup.co.nz/dairy-news/dairy-general-news/el-nino-dairy-farm-costs-dairynz-warning' }] },
+  cocoa: { t: 'Côte d’Ivoire’s meteorological service says El Niño could cut the country’s cocoa output by up to a quarter, through lower rainfall, higher temperatures and a longer dry season. Ghana’s Cocoa Board already expects 2026/27 output to fall 13% because of disease and poor pod development, with El Niño an added risk.',
+    src: [{ n: 'AFP via CTV News', u: 'https://www.ctvnews.ca/climate-and-environment/article/el-nino-could-cut-ivory-coast-cocoa-production-by-up-to-a-quarter/' }, { n: 'Modern Ghana', u: 'https://www.modernghana.com/news/1543337/el-nino-could-cut-icoast-cocoa-production-by-up.amp' }, { n: 'AllAfrica, Sep 2026', u: 'https://allafrica.com/stories/202609020013.html' }] },
+  nuts_snacks: { t: 'There is less direct evidence for nuts than for other foods. Early in India’s weak 2026 monsoon, groundnut sowing was 44% down. Market reports name El Niño as a factor for the new California almond crop.',
+    src: [{ n: 'S&P Global, Jun 2026', u: 'https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/062626-indias-monsoon-season-starts-slowly-as-el-nio-threatens-crops' }, { n: 'Mundus Agri', u: 'https://www.mundus-agri.eu/news/almonds-challenging-season.n37401.html' }] },
+  eggs: { t: 'A USDA report on the Philippines warns that heat stress in laying hens can cut marketable egg output, and lower maize harvests can tighten feed supply and raise costs. S&P Global says the biggest risks to feed crops are in Brazil, Australia, India and Southeast Asia.',
+    src: [{ n: 'The Poultry Site, Sep 2026', u: 'https://www.thepoultrysite.com/news/2026/09/el-ni%C3%B1o-threatens-philippine-poultry-output-into-2027' }, { n: 'S&P Global, Aug 2026', u: 'https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/080326-factbox-el-nino-may-disrupt-global-food-supplies-as-farm-output-falls' }] },
+  oils: { t: 'Indonesia and Malaysia are expected to produce less palm oil in 2027, as dry El Niño weather lowers yields after a lag. Purdue researchers say vegetable oils, especially palm and soybean oil, are where El Niño’s price effects are most consistently documented. Supply effects build up 6–24 months after the dry spell.',
+    src: [{ n: 'The Edge Malaysia, Sep 2026', u: 'https://theedgemalaysia.com/node/819377' }, { n: 'Purdue, Jul 2026', u: 'https://ag.purdue.edu/commercialag/home/?p=22514' }] }
 };
 var ENSO_RE = /\b(el ni[nñ]o|la ni[nñ]a|enso)\b/i;
 var ENSO_PER = 3;
@@ -2454,7 +2469,8 @@ function renderEnso() {
     '<div class="enso-head"><span class="enso-title">El Niño watch</span>' +
       '<span class="freq-tag" title="How often this section is updated">Updated monthly</span></div>' +
     '<div class="enso-status">' + escHtml(ENSO.status) + '</div>' +
-    (impact ? '<div class="enso-impact"><b>Why it matters for ' + escHtml(COMM[cur].label) + ':</b> ' + escHtml(impact) + ' ' + escHtml(ENSO.fraud) + '</div>' : '') +
+    (impact ? '<div class="enso-impact"><b>Why it matters for ' + escHtml(COMM[cur].label) + ':</b> ' + escHtml(impact.t) +
+      ' <span class="enso-cite">Sources: ' + impact.src.map(function(x){ return '<a href="' + escHtml(x.u) + '" target="_blank" rel="noopener">' + escHtml(x.n) + '</a>'; }).join(' · ') + '</span></div>' : '') +
     '<div class="enso-src">Source: <a href="' + ENSO.url + '" target="_blank" rel="noopener">NOAA Climate Prediction Center</a> · ' +
       escHtml(ENSO.asof) + ' · next update ' + escHtml(ENSO.next) + '</div>' +
     '<div class="enso-news"><div class="enso-news-head">El Niño in the news \u2014 ' + escHtml(prod) + (news.length ? ' · ' + news.length : '') + '</div>' +
