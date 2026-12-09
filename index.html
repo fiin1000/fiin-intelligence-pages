@@ -899,6 +899,17 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
 .intel-pill-a { background: var(--amb-bg); color: var(--amb-tx); }
 .intel-pill-b { background: var(--blue-bg); color: var(--blue-tx); }
 .intel-pill-g { background: var(--grn-bg); color: var(--grn-tx); }
+.enso-box { margin:8px 0 4px; padding:8px 10px; background:var(--alert-a-bg); border:1px solid #EAD9BC; border-radius:6px; }
+.enso-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px; }
+.enso-title { font-size:11.5px; font-weight:700; color:var(--alert-a); }
+.enso-status { font-size:11px; color:var(--ink); line-height:1.45; }
+.enso-impact { font-size:11px; color:var(--sub); line-height:1.45; margin-top:4px; }
+.enso-impact b { color:var(--ink); font-weight:600; }
+.enso-src { font-size:10px; color:var(--muted); margin-top:4px; }
+.enso-src a { color:var(--pine); }
+.enso-news { margin-top:6px; padding-top:4px; border-top:0.5px solid #EAD9BC; }
+.enso-news-head { font-size:10px; font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:.05em; color:var(--alert-a); }
+.enso-none { font-size:10.5px; color:var(--muted); font-style:italic; padding-top:2px; }
 .intel-empty  { font-size: 11px; color: var(--muted); font-style: italic; padding: 8px 0; }
 
 /* ── TSG Quarterly Recommendations ── */
@@ -1350,6 +1361,7 @@ a.intel-headline:hover { color: var(--pine); text-decoration: underline; }
               <span class="intel-title" style="font-size:13px;font-weight:600;color:var(--ink)">Market news &nbsp;<span style="color:var(--muted);font-weight:400">—</span>&nbsp; <span id="intel-prod-label" style="color:var(--forest)"></span></span>
               <span><span class="freq-tag" title="How often this section is updated">Updated daily</span> <span class="intel-meta" id="intel-meta">Loading&hellip;</span></span>
             </div>
+            <div class="enso-box" id="enso-box"></div>
             <div class="intel-items" id="intel-items">
               <div class="intel-empty">Loading intelligence&hellip;</div>
             </div>
@@ -2388,6 +2400,70 @@ var NEWS_THEME_ORDER = ['Food fraud & food safety', 'Supply & demand', 'Prices &
                         'Inputs & energy', 'Policy & regulation', 'Market news'];
 var newsExpanded = {}, newsViewKey = null;
 
+// ── El Niño (ENSO) ────────────────────────────────────────────────────────────
+// Status is copied by hand from NOAA's monthly ENSO Diagnostic Discussion
+// (issued the 2nd Thursday of each month). Update STATUS, ASOF and NEXT then.
+var ENSO = {
+  phase: 'El Niño',
+  status: 'NOAA El Niño Advisory: a strong El Niño is under way (Niño index +2.2°C, Sep–Nov 2026). A strong-to-very strong event is likely through Jan–Mar 2027, persisting into Mar–May 2027.',
+  asof: 'NOAA update 12 Nov 2026',
+  next: '10 Dec 2026',
+  url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml',
+  fraud: 'Weather-hit harvests tighten supply and push prices up, which raises the incentive for substitution, dilution and origin fraud.'
+};
+var ENSO_IMPACT = {
+  honey:          'Drier conditions in Australia, India and parts of Southeast Asia can cut nectar flows and export volumes; wetter southern South America can disrupt harvests in Argentina and Uruguay.',
+  poultry:        'Feed is the main exposure: drought risk for maize in southern Africa and Australia, and weather swings in Brazil, can lift feed costs for exporters such as Brazil and Thailand.',
+  red_meat:       'Drought in eastern Australia typically drives herd sell-off (more beef and lamb short term, tighter supply later); feed grain costs also rise.',
+  fish_shellfish: 'Warm water off Peru and Ecuador cuts the anchoveta catch, pushing up fishmeal and fish oil prices for farmed salmon and prawns; tuna stocks shift east in the Pacific.',
+  herbs_spices:   'A weaker Indian monsoon and dry weather in Indonesia and Vietnam can hit pepper, chilli, cumin, turmeric, nutmeg and other spice crops.',
+  bakery_cereals: 'Drought risk for Australian wheat, Indian rice (weaker monsoon) and southern African maize; Argentina often benefits from wetter weather.',
+  fruit_veg:      'Heavy rain and flooding on the Peru and Ecuador coast can hit bananas, avocados, citrus and grapes; drier southern Africa and Southeast Asia affect citrus and tropical fruit.',
+  dairy:          'Drier pastures in Australia (and at times New Zealand) can reduce milk output, tightening dairy commodity supply; feed costs rise.',
+  cocoa:          'Drier conditions in Côte d\'Ivoire and Ghana typically cut the crop, as do dry spells in Indonesia.',
+  nuts_snacks:    'Dry weather in India and Vietnam can affect cashews and peanuts; Australian drought affects macadamias and almonds.',
+  eggs:           'Feed is the main exposure: drought risk for maize and soy-growing regions can lift feed costs and egg prices.',
+  oils:           'Dry weather in Indonesia and Malaysia reduces palm oil yields, usually with a 6–12 month lag; Australian canola and Indian oilseeds are also at risk.'
+};
+var ENSO_RE = /\b(el ni[nñ]o|la ni[nñ]a|enso)\b/i;
+var ENSO_PER = 3;
+
+function ensoNewsForCommodity() {
+  // El Niño headlines from every product in the selected commodity
+  var seen = {}, out = [];
+  Object.keys(COMM[cur].products).forEach(function(p) {
+    (newsData[newsKey(p)] || []).forEach(function(n) {
+      if (!ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
+      var k = (n.headline || '').toLowerCase().slice(0, 70);
+      if (seen[k]) return;
+      seen[k] = true; out.push(n);
+    });
+  });
+  return out.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+}
+
+function renderEnso() {
+  var box = document.getElementById('enso-box');
+  if (!box) return;
+  var impact = ENSO_IMPACT[cur];
+  var news = newsLoaded ? ensoNewsForCommodity() : [];
+  var open = !!newsExpanded['__enso'];
+  var shown = open ? news : news.slice(0, ENSO_PER);
+  box.innerHTML =
+    '<div class="enso-head"><span class="enso-title">El Niño watch</span>' +
+      '<span class="freq-tag" title="How often this section is updated">Updated monthly</span></div>' +
+    '<div class="enso-status">' + escHtml(ENSO.status) + '</div>' +
+    (impact ? '<div class="enso-impact"><b>Why it matters for ' + escHtml(COMM[cur].label) + ':</b> ' + escHtml(impact) + ' ' + escHtml(ENSO.fraud) + '</div>' : '') +
+    '<div class="enso-src">Source: <a href="' + ENSO.url + '" target="_blank" rel="noopener">NOAA Climate Prediction Center</a> · ' +
+      escHtml(ENSO.asof) + ' · next update ' + escHtml(ENSO.next) + '</div>' +
+    '<div class="enso-news"><div class="enso-news-head">El Niño in the news' + (news.length ? ' · ' + news.length : '') + '</div>' +
+      (news.length ? shown.map(newsItemHtml).join('') +
+        (news.length > ENSO_PER ? '<button type="button" class="intel-more" data-theme="__enso">' +
+          (open ? 'Show fewer' : 'Show all ' + news.length + ' →') + '</button>' : '')
+      : '<div class="enso-none">' + (newsLoaded || !NEWS_CSV_URL ? 'No El Niño headlines for ' + escHtml(COMM[cur].label) + ' in the last ' + NEWS_WINDOW_DAYS + ' days.' : 'Loading&hellip;') + '</div>') +
+    '</div>';
+}
+
 function newsItemHtml(n) {
   var risk = n.risk_level || 'b';
   var meta = [n.source, n.date ? fmtNewsDate(n.date) : ''].filter(Boolean).join(' · ');
@@ -3401,6 +3477,8 @@ function renderNews() {
       var k = (n.headline || '').toLowerCase().slice(0, 70);
       if (seenHead[k]) return;
       seenHead[k] = true;
+      // El Niño headlines are shown in the El Niño box instead
+      if (ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
       commNews.push(n);
     });
   });
@@ -3409,6 +3487,7 @@ function renderNews() {
   if (newsViewKey !== prodKey) { newsViewKey = prodKey; newsExpanded = {}; }
 
   section.style.display = 'block';
+  try { renderEnso(); } catch (e) { console.error('El Niño error:', e); }
 
   meta.textContent = !NEWS_CSV_URL ? 'News sheet not connected'
     : !newsLoaded ? 'Loading...'
