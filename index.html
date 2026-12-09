@@ -2428,11 +2428,10 @@ var ENSO_IMPACT = {
 var ENSO_RE = /\b(el ni[nñ]o|la ni[nñ]a|enso)\b/i;
 var ENSO_PER = 3;
 
-function ensoNewsForCommodity() {
-  // El Niño headlines from every product in the selected commodity
+function ensoNewsForProduct(prod) {
+  // El Niño headlines for the product selected in the dropdown (the news script searches each product)
   var seen = {}, out = [];
-  // plus the El Niño searches stored under the commodity key (runElNinoNews add-on)
-  [cur].concat(Object.keys(COMM[cur].products)).forEach(function(p) {
+  [prod].forEach(function(p) {
     (newsData[newsKey(p)] || []).forEach(function(n) {
       if (n.theme !== 'El Niño' && !ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
       var k = (n.headline || '').toLowerCase().slice(0, 70);
@@ -2447,7 +2446,8 @@ function renderEnso() {
   var box = document.getElementById('enso-box');
   if (!box) return;
   var impact = ENSO_IMPACT[cur];
-  var news = newsLoaded ? ensoNewsForCommodity() : [];
+  var prod = typeof curProd !== 'undefined' ? curProd : '';
+  var news = newsLoaded ? ensoNewsForProduct(prod) : [];
   var open = !!newsExpanded['__enso'];
   var shown = open ? news : news.slice(0, ENSO_PER);
   box.innerHTML =
@@ -2457,11 +2457,11 @@ function renderEnso() {
     (impact ? '<div class="enso-impact"><b>Why it matters for ' + escHtml(COMM[cur].label) + ':</b> ' + escHtml(impact) + ' ' + escHtml(ENSO.fraud) + '</div>' : '') +
     '<div class="enso-src">Source: <a href="' + ENSO.url + '" target="_blank" rel="noopener">NOAA Climate Prediction Center</a> · ' +
       escHtml(ENSO.asof) + ' · next update ' + escHtml(ENSO.next) + '</div>' +
-    '<div class="enso-news"><div class="enso-news-head">El Niño in the news' + (news.length ? ' · ' + news.length : '') + '</div>' +
+    '<div class="enso-news"><div class="enso-news-head">El Niño in the news \u2014 ' + escHtml(prod) + (news.length ? ' · ' + news.length : '') + '</div>' +
       (news.length ? shown.map(newsItemHtml).join('') +
         (news.length > ENSO_PER ? '<button type="button" class="intel-more" data-theme="__enso">' +
           (open ? 'Show fewer' : 'Show all ' + news.length + ' →') + '</button>' : '')
-      : '<div class="enso-none">' + (newsLoaded || !NEWS_CSV_URL ? 'No El Niño headlines for ' + escHtml(COMM[cur].label) + ' in the last ' + NEWS_WINDOW_DAYS + ' days.' : 'Loading&hellip;') + '</div>') +
+      : '<div class="enso-none">' + (newsLoaded || !NEWS_CSV_URL ? 'No El Niño headlines for ' + escHtml(prod) + ' in the last ' + NEWS_WINDOW_DAYS + ' days.' : 'Loading&hellip;') + '</div>') +
     '</div>';
 }
 
@@ -3479,7 +3479,7 @@ function renderNews() {
       if (seenHead[k]) return;
       seenHead[k] = true;
       // El Niño headlines are shown in the El Niño box instead
-      if (ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
+      if (n.theme === 'El Niño' || ENSO_RE.test((n.headline || '') + ' ' + (n.detail || ''))) return;
       commNews.push(n);
     });
   });
